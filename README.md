@@ -38,3 +38,10 @@ node serve.ts   # then open http://localhost:8080
 `main.ts` (Node 22, standard library only) hands the game in: it copies
 `game/` and `screenshots/` to `/output` and writes `dossier.json` with the
 vendored make.fun library.
+
+## Art finish
+
+Each scene is layered like a lit stage: gradient walls and skies, moonlight
+spill through windows, lamp cones with drifting dust, shelf and furniture
+shadows, wood grain, paper-grain speckle, and a soft vignette — all drawn
+from the same code for both twins, so only the seven differences ever change.

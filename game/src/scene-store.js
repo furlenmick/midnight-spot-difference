@@ -4,12 +4,14 @@
 import {
   rect, circ, ell, path, line, text, shadow, starField, moon, cat,
   stringLights, pottedPlant, wallClock, picture, gradient,
+  vignetteDefs, vignette, dust, speckle, lightCone,
 } from "./art-kit.js";
 
 function jar(x, baseY, w, h, fill, lid, label) {
   let out = shadow(x, baseY + 2, w * 0.55, 4);
   out += rect(x - w / 2, baseY - h, w, h, fill, 7);
   out += rect(x - w / 2 + 4, baseY - h + 6, 6, h - 14, "rgba(255,255,255,0.35)", 3);
+  out += rect(x + w / 2 - 8, baseY - h + 4, 8, h - 8, "rgba(0,0,0,0.20)", 4);
   out += rect(x - w / 2 - 2, baseY - h - 9, w + 4, 11, lid, 3);
   out += rect(x - w * 0.32, baseY - h * 0.62, w * 0.64, h * 0.34, "#fdf3da", 3);
   if (label === "star") {
@@ -29,6 +31,7 @@ function can(x, baseY, w, h, fill, band) {
   out += ell(x, baseY - h, w / 2, 4.5, "#d8dde2");
   out += rect(x - w / 2, baseY - h * 0.66, w, h * 0.34, band);
   out += rect(x - w / 2 + 4, baseY - h + 5, 5, h - 10, "rgba(255,255,255,0.4)", 2.5);
+  out += rect(x + w / 2 - 7, baseY - h + 3, 7, h - 6, "rgba(0,0,0,0.20)", 3);
   out += circ(x, baseY - h * 0.49, 6.5, "#fdf3da");
   return out;
 }
@@ -39,6 +42,7 @@ function box(x, baseY, w, h, fill, stripe) {
   out += rect(x - w / 2, baseY - h, w, 9, stripe, 3);
   out += circ(x, baseY - h * 0.46, Math.min(w, h) * 0.24, "rgba(253,243,218,0.9)");
   out += line(x - w * 0.28, baseY - h * 0.2, x + w * 0.28, baseY - h * 0.2, "rgba(60,40,20,0.4)", 2.6);
+  out += rect(x + w / 2 - 8, baseY - h + 3, 8, h - 6, "rgba(0,0,0,0.18)", 3);
   return out;
 }
 
@@ -51,6 +55,7 @@ function bottle(x, baseY, h, fill, cap) {
   out += rect(x - 6, baseY - h - 4, 12, 8, cap, 2);
   out += rect(x - 9, baseY - h * 0.52, 5, h * 0.42, "rgba(255,255,255,0.45)", 2.5);
   out += rect(x - 9, baseY - h * 0.4, 18, h * 0.2, "#fdf3da", 2);
+  out += rect(x + 6, baseY - h * 0.58, 6, h * 0.54, "rgba(0,0,0,0.22)", 3);
   return out;
 }
 
@@ -65,7 +70,9 @@ function bread(x, baseY, w) {
 }
 
 function shelfBoard(x0, x1, y) {
-  let out = rect(x0, y, x1 - x0, 11, "#7a4c26", 3);
+  let out = rect(x0 + 4, y + 10, x1 - x0, 13, "rgba(0,0,0,0.28)", 5);
+  out += rect(x0, y, x1 - x0, 11, "#7a4c26", 3);
+  out += line(x0 + 14, y + 7.5, x1 - 30, y + 7.5, "rgba(50,28,10,0.45)", 1.8);
   out += rect(x0, y, x1 - x0, 4, "#96633a", 2);
   for (const bx of [x0 + 26, (x0 + x1) / 2, x1 - 26]) {
     out += path(`M ${bx - 9} ${y + 11} h 18 l -9 15 z`, "#5d3a20");
@@ -77,7 +84,7 @@ export function drawStore(twin, uid) {
   const defs =
     gradient(uid, "wall", [[0, "#2c4a52"], [0.62, "#23404a"], [1, "#1b333d"]]) +
     gradient(uid, "sky", [[0, "#16264d"], [1, "#2b4470"]]) +
-    gradient(uid, "counter", [[0, "#8a5a30"], [1, "#6b4426"]]);
+    gradient(uid, "counter", [[0, "#8a5a30"], [1, "#6b4426"]]) + vignetteDefs(uid);
 
   let s = rect(0, 0, 640, 480, `url(#${uid}-wall)`);
   // wallpaper diamonds
@@ -122,10 +129,11 @@ export function drawStore(twin, uid) {
   s += rect(40, 252, 104, 84, "#31473e", 6);
   s += rect(40, 252, 104, 84, "none", 6, `stroke="#7a4c26" stroke-width="6" fill="none"`);
   s += text(92, 276, "TONIGHT", 13, "#ffe9b0");
-  for (const [i, w] of [[0, 62], [1, 74], [2, 50]]) {
-    s += line(92 - w / 2, 292 + i * 15, 92 + w / 2, 292 + i * 15, "rgba(255,243,217,0.65)", 3.4);
-    s += circ(92 - w / 2 - 8, 292 + i * 15, 2.6, "#ffd166");
+  for (const [i, item] of ["tea · 2", "buns · 3", "jam · 4"].entries()) {
+    s += text(92, 296 + i * 15, item, 12.5, "rgba(255,243,217,0.92)");
+    s += circ(52, 292 + i * 15, 2.6, "#ffd166");
   }
+  s += path("M126 262 l2 4.4 4.8.6 -3.5 3.3 1 4.7 -4.3-2.4 -4.3 2.4 1-4.7 -3.5-3.3 4.8-.6z", "#ffe9b0");
 
   // wall clock — hands differ
   s += wallClock(556, 108, 31, twin ? 10 : 352, twin ? 110 : 330);
@@ -190,6 +198,12 @@ export function drawStore(twin, uid) {
   }
   s += text(272, 420, "OPEN", 15, "#ffe9b0");
 
+  s += text(418, 402, "EST. MIDNIGHT", 14, "rgba(255,233,176,0.85)");
+  s += text(418, 424, "· tea · buns · jam ·", 11.5, "rgba(255,220,170,0.6)");
+  for (const [px, py] of [[96, 398], [122, 416], [96, 430]]) {
+    s += ell(px, py, 7, 5.6, "rgba(255,220,170,0.4)");
+    for (const dx of [-7, 0, 7]) s += circ(px + dx, py - 8, 2.8, "rgba(255,220,170,0.4)");
+  }
   // till, scale and paper bags on the counter
   s += rect(352, 306, 58, 38, "#3e5a66", 5);
   s += rect(360, 292, 42, 20, "#2c4049", 4);
@@ -226,5 +240,30 @@ export function drawStore(twin, uid) {
   s += path("M524 414 h84 l-8 38 h-68z", "#8a5a30");
   for (const fy of [426, 438]) s += line(528, fy, 604, fy, "rgba(0,0,0,0.25)", 3.4);
 
+  // hanging herb bundles beside the window, a crate stack, the cat's bowl
+  for (const hx of [194, 196]) {
+    s += line(hx, 66, hx, 92, "#2c2118", 2.2);
+    for (let i = 0; i < 5; i++)
+      s += ell(hx + (i % 2 ? 6 : -6), 100 + i * 11, 7, 4.4, i % 2 ? "#4a8a5f" : "#3e7a4e");
+  }
+  s += shadow(74, 452, 52, 6);
+  s += rect(30, 408, 88, 42, "#7a4c26", 4);
+  s += rect(44, 382, 60, 28, "#8a5a30", 4);
+  for (const fy of [394, 422, 436]) s += line(34, fy, 114, fy, "rgba(0,0,0,0.28)", 3);
+  s += jar(74, 382, 26, 30, "#c94f42", "#8a3226", "dot");
+  s += ell(104, 342, 17, 5.4, "#5b84b8");
+  s += ell(104, 339, 13, 3.8, "#f2e3c2");
+  s += circ(300, 452, 11, "#c65b4e");
+  s += path("M291 446 q9 6 18 0 M290 453 q10 6 20 0", "none",
+    `stroke="rgba(120,40,30,0.6)" stroke-width="2.2" fill="none"`);
+  s += path("M310 458 q26 8 44 2", "none",
+    `stroke="#c65b4e" stroke-width="2.4" fill="none" stroke-linecap="round"`);
+  // moonlight spill from the window, lamp cone, dust and grain over it all
+  s += path("M44 226 L172 226 L262 448 L96 448 z", "rgba(150,190,255,0.07)");
+  s += lightCone(320, 108, 26, 150, 210, "rgba(255,205,110,0.07)");
+  s += dust(41, 34, 210, 90, 610, 340);
+  s += speckle(7, 130, 0, 40, 640, 448);
+  s += ell(320, 250, 300, 210, "rgba(255,190,110,0.05)");
+  s += vignette(uid);
   return picture(uid, defs, s);
 }

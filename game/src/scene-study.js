@@ -5,6 +5,7 @@
 import {
   rect, circ, ell, path, line, text, shadow, starField, moon, cat,
   pottedPlant, picture, gradient, seeded,
+  vignetteDefs, vignette, dust, speckle, lightCone,
 } from "./art-kit.js";
 
 const SPINES = ["#c65b4e", "#5b84b8", "#7ab8a0", "#e8c96a", "#8a6ac0", "#d97a52", "#4a8a8f", "#b8577a"];
@@ -33,6 +34,8 @@ function groupBook(x, baseY, w, h, fill, lean, special) {
   out += rect(x, baseY - h, w, h, fill, 2.5);
   out += rect(x + 2.5, baseY - h + 6, w - 5, 3, "rgba(255,243,217,0.75)");
   out += rect(x + 2.5, baseY - 12, w - 5, 3, "rgba(255,243,217,0.75)");
+  out += rect(x + w - 5, baseY - h + 3, 5, h - 6, "rgba(0,0,0,0.22)", 2);
+  out += rect(x + 1.5, baseY - h + 3, 3.4, h - 6, "rgba(255,255,255,0.16)", 1.6);
   if (special) out += circ(x + w / 2, baseY - h * 0.55, 4.6, "#ffd166");
   out += "</g>";
   return out;
@@ -45,6 +48,7 @@ function bookshelf(x, twin, specialRow) {
   rows.forEach((baseY, r) => {
     const specialX = r === specialRow ? x + 90 : null;
     out += bookRow(x + 16, x + 148, baseY, 1000 + x + r * 37, specialX, twin);
+    out += rect(x + 10, baseY + 8, 148, 10, "rgba(0,0,0,0.3)", 4);
     out += rect(x + 8, baseY, 148, 9, "#5d3a20", 2);
     out += rect(x + 8, baseY, 148, 3, "#7a4c26", 1.5);
   });
@@ -59,7 +63,7 @@ export function drawStudy(twin, uid) {
   const defs =
     gradient(uid, "wall", [[0, "#4a3550"], [0.6, "#3e2c44"], [1, "#32243a"]]) +
     gradient(uid, "sky", [[0, "#1b2c55"], [1, "#46608f"]]) +
-    gradient(uid, "desk", [[0, "#7a4c26"], [1, "#5d3a20"]]);
+    gradient(uid, "desk", [[0, "#7a4c26"], [1, "#5d3a20"]]) + vignetteDefs(uid);
 
   let s = rect(0, 0, 640, 480, `url(#${uid}-wall)`);
   for (let gx = 24; gx < 640; gx += 48) {
@@ -73,6 +77,8 @@ export function drawStudy(twin, uid) {
   s += ell(320, 448, 238, 27, "#6b3a4e");
   s += ell(320, 448, 205, 21, "#7d465c");
   s += ell(320, 448, 160, 15, "#8f5468");
+  s += ell(320, 448, 186, 18, "none", `stroke="rgba(232,201,106,0.4)" stroke-width="2.4" stroke-dasharray="7 6" fill="none"`);
+  s += ell(320, 448, 128, 11.5, "none", `stroke="rgba(255,220,180,0.3)" stroke-width="2" fill="none"`);
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * Math.PI * 2;
     s += circ(320 + Math.cos(a) * 222, 448 + Math.sin(a) * 24, 3.4, "#e8c96a");
@@ -203,6 +209,9 @@ export function drawStudy(twin, uid) {
   s += path("M562 362 q16-6 24 6 q-4 14-18 12 q-12-4-6-18z", "#7ab86a");
   s += path("M536 372 q10 10 4 20 q-12-2-12-14 q0-8 8-6z", "#8fc47a");
   s += ell(542, 338, 13, 8, "rgba(255,255,255,0.35)");
+  for (const gy of [338, 356, 374])
+    s += path(`M ${556 - 36} ${gy} q 36 ${gy === 356 ? 7 : 5} 72 0`, "none",
+      `stroke="rgba(255,255,255,0.28)" stroke-width="1.8" fill="none"`);
   if (twin) {
     s += path("M574 330 l3.6 7.6 8.2 1-6 5.7 1.6 8.1-7.4-4-7.4 4 1.6-8.1-6-5.7 8.2-1z", "#ffd166");
   }
@@ -216,5 +225,25 @@ export function drawStudy(twin, uid) {
   s += rect(58, 418, 76, 24, "#a86880", 10);
   s += cat(96, 424, 0.62, "#5a5a6e", "#d8d8e2", "curled", "#c65b4e");
 
+  // floor cushion, a leaning stack of books, crown moulding, pendant
+  s += ell(196, 446, 42, 13, "#4a7a6b");
+  s += ell(196, 441, 42, 12, "#5b8f7d");
+  s += circ(196, 441, 4, "#c9a45c");
+  s += rect(492, 438, 56, 11, "#c65b4e", 3);
+  s += rect(498, 427, 46, 11, "#5b84b8", 3);
+  s += rect(504, 416, 36, 11, "#e8c96a", 3);
+  s += rect(0, 0, 640, 14, "rgba(0,0,0,0.3)");
+  s += rect(0, 14, 640, 4, "rgba(255,220,170,0.14)");
+  s += line(320, 14, 320, 34, "#2c2118", 3);
+  s += circ(320, 46, 26, "rgba(255,205,110,0.13)");
+  s += path("M302 44 q18-20 36 0z", "#8a4460");
+  s += circ(320, 46, 6, "#ffe3a0");
+  // moonlight through the window, lamp cone when lit, dust and grain
+  s += path("M238 262 L402 262 L478 452 L196 452 z", "rgba(150,190,255,0.07)");
+  if (!twin) s += lightCone(452, 318, 24, 86, 52, "rgba(255,205,110,0.10)");
+  s += dust(23, 30, 230, 80, 470, 360);
+  s += speckle(11, 120, 0, 18, 640, 404, "rgba(255,230,200,0.08)");
+  s += ell(320, 240, 300, 215, "rgba(255,190,140,0.045)");
+  s += vignette(uid);
   return picture(uid, defs, s);
 }

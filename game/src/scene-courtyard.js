@@ -4,7 +4,7 @@
 // scarf, and the watering can.
 import {
   rect, circ, ell, path, line, shadow, starField, moon, cat,
-  picture, gradient, seeded,
+  picture, gradient, seeded, vignetteDefs, vignette, speckle,
 } from "./art-kit.js";
 
 function lantern(x, y, body, glow) {
@@ -50,11 +50,20 @@ function bird(x, y) {
 export function drawCourtyard(twin, uid) {
   const defs =
     gradient(uid, "sky", [[0, "#2b2a5e"], [0.45, "#6b4468"], [0.78, "#c96a5e"], [1, "#e89a5e"]]) +
-    gradient(uid, "grass", [[0, "#3e6b4a"], [1, "#2c5138"]]);
+    gradient(uid, "grass", [[0, "#3e6b4a"], [1, "#2c5138"]]) + vignetteDefs(uid);
 
   let s = rect(0, 0, 640, 480, `url(#${uid}-sky)`);
   s += starField(53, 44, 10, 8, 630, 150);
   s += moon(78, 64, 21, "crescent", "#353468");
+  for (const [cx, cy, cw] of [[210, 52, 64], [452, 38, 80], [574, 74, 52]]) {
+    s += ell(cx, cy, cw, 13, "rgba(255,205,190,0.20)");
+    s += ell(cx - cw * 0.4, cy + 7, cw * 0.62, 10, "rgba(255,190,175,0.16)");
+  }
+  for (const [bx, by] of [[268, 92], [302, 78], [520, 104]])
+    s += path(`M ${bx - 9} ${by} q 9 -8 18 0 q 9 -8 18 0`, "none",
+      `stroke="rgba(24,20,44,0.75)" stroke-width="2.6" fill="none" stroke-linecap="round"`);
+  s += line(150, 30, 196, 52, "rgba(255,240,210,0.8)", 2.6);
+  s += circ(150, 30, 3, "#fff3d9");
   // distant hills and rooftops
   s += path("M0 252 q90-58 190-30 q80 22 150-8 q110-46 300 6 v70 H0z", "#3a3a66");
   s += path("M430 238 l30-24 30 24zM452 238 v-34 h14 v34z", "#2c2c52");
@@ -68,6 +77,9 @@ export function drawCourtyard(twin, uid) {
   for (let wy = 224; wy < 344; wy += 28) s += line(40, wy, 196, wy, "rgba(160,130,90,0.35)", 2.4);
   s += path("M22 202 L118 128 L214 202z", "#8a4460");
   s += path("M22 202 L118 128 L214 202 l-14 0 L118 142 L36 202z", "#a85570");
+  for (let i = 0; i < 5; i++)
+    s += line(44 + i * 8, 196 - i * 13, 192 - i * 8, 196 - i * 13, "rgba(90,40,55,0.35)", 2.4);
+  s += rect(172, 196, 28, 156, "rgba(120,80,40,0.16)");
   s += rect(160, 138, 24, 40, "#b8a888");
   s += rect(156, 130, 32, 10, "#9a8a6e", 2);
   s += ell(176, 112, 10, 7, "rgba(255,255,255,0.4)");
@@ -113,6 +125,8 @@ export function drawCourtyard(twin, uid) {
   ];
   for (const [cx, cy, r] of canopy) s += circ(cx, cy, r, "#2e5a3e");
   for (const [cx, cy, r] of canopy) s += circ(cx - r * 0.28, cy - r * 0.3, r * 0.55, "#3a6e4c");
+  for (const [cx, cy, r] of canopy) s += circ(cx + r * 0.3, cy + r * 0.42, r * 0.5, "rgba(16,40,26,0.35)");
+  for (const [cx, cy, r] of canopy) s += circ(cx - r * 0.42, cy - r * 0.48, r * 0.34, "rgba(255,190,120,0.20)");
   const rnd = seeded(2024);
   for (let i = 0; i < 46; i++) {
     const a = rnd() * Math.PI * 2;
@@ -155,7 +169,7 @@ export function drawCourtyard(twin, uid) {
   s += rect(0, 348, 640, 132, `url(#${uid}-grass)`);
   s += path("M0 348 q160-16 320-4 q180 12 320-2 v14 H0z", "#477a55");
   const grassRnd = seeded(88);
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 170; i++) {
     const gx = grassRnd() * 640;
     const gy = 362 + grassRnd() * 110;
     s += line(gx, gy, gx + (grassRnd() - 0.5) * 7, gy - 7 - grassRnd() * 6, "rgba(140,210,150,0.4)", 2);
@@ -170,6 +184,9 @@ export function drawCourtyard(twin, uid) {
   for (let fx = 216; fx < 640; fx += 34) {
     s += path(`M ${fx} 352 v-62 l9-12 9 12 v62z`, "#8a6a4a");
     s += line(fx + 9, 292, fx + 9, 348, "rgba(0,0,0,0.16)", 2.4);
+    s += line(fx + 4.5, 300, fx + 4.5, 344, "rgba(60,38,18,0.3)", 1.7);
+    s += circ(fx + 9, 307, 1.9, "#4a3a28");
+    s += circ(fx + 9, 335, 1.9, "#4a3a28");
   }
   s += rect(210, 302, 430, 10, "#7a5a3c");
   s += rect(210, 330, 430, 10, "#7a5a3c");
@@ -252,5 +269,19 @@ export function drawCourtyard(twin, uid) {
     s += circ(fx, fy, 2.1, "#ffe9a0");
   }
 
+  // lantern light pooling on the grass, bench grain, foreground framing
+  for (let i = 0; i < 5; i++) {
+    const [lx] = lanternAt(0.1 + i * 0.2);
+    s += ell(lx, 372, 52, 10, "rgba(255,190,110,0.10)");
+  }
+  for (const sy of [356, 374, 392]) s += line(232, sy, 408, sy, "rgba(70,42,16,0.4)", 1.8);
+  for (const dx of [-18, 0, 18]) s += circ(275 + dx, 394, 3, "rgba(255,240,210,0.55)");
+  for (const [fx, fy, fr] of [[8, 486, 54], [58, 494, 40], [632, 486, 56], [580, 496, 42]])
+    s += circ(fx, fy, fr, "rgba(18,38,28,0.85)");
+  for (const [fx, fy] of [[26, 452], [614, 450], [48, 466], [592, 468]])
+    s += circ(fx, fy, 5, "rgba(255,190,170,0.8)");
+  s += speckle(31, 110, 0, 348, 640, 480, "rgba(200,255,200,0.08)");
+  s += ell(320, 210, 310, 220, "rgba(255,170,110,0.05)");
+  s += vignette(uid);
   return picture(uid, defs, s);
 }
